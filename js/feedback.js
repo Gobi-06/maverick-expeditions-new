@@ -30,7 +30,7 @@ const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
    Same field names as the survey at expedition-feedback-survey.vercel.app/tourism
    ===================================================================== */
 (() => {
-  const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycby3_1_WvDKJjQyJCo1_VfNt2nd_1VMYtWhYF5LHG6aaf_2d-D3Ww81wE_SL_SduXP9q/exec';
+  const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzC8zdvJTkuJAlVvW67hRRZbFfzptN1bJVXDCURJ07b5q0Abzg1Csv73jq3b3xG6qIb/exec';
   const SURVEY_URL = 'https://expedition-feedback-survey.vercel.app/tourism';
   const form = $('fbForm'); if (!form) return;
 
