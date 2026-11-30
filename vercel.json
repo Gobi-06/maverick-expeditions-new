@@ -4,11 +4,6 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/feedback",
-      "destination": "https://expedition-feedback-survey.vercel.app/tourism",
-      "permanent": false
-    },
-    {
       "source": "/survey",
       "destination": "https://expedition-feedback-survey.vercel.app/tourism",
       "permanent": false
