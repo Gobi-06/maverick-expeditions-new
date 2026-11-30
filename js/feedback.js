@@ -116,6 +116,7 @@ const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
       show('ok', [h('b', { text: `Thank you, ${name.split(' ')[0]}!` }), ' Your feedback has been received — it helps us plan the next itinerary.'], true);
       form.reset(); detailWrap.hidden = true;
     } catch (ex) {
+      console.warn('Feedback not sent:', ex && ex.message);
       const link = h('a', { href: SURVEY_URL, target: '_blank', rel: 'noopener noreferrer', class: 'font-bold underline', text: 'online survey' });
       show('bad', ['We couldn’t send your feedback just now. Please try again in a moment, or use our ', link, '.']);
     } finally { btn.disabled = false; btn.textContent = 'Submit feedback'; }
