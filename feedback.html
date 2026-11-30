@@ -44,8 +44,8 @@
 
       <form id="fbForm" class="fb grid flex-1 grid-cols-1 gap-5 sm:grid-cols-2" aria-label="Trip feedback" novalidate>
         <label class="fbl">Your name *<input id="fbName" name="name" type="text" placeholder="Full name" autocomplete="name" autocapitalize="words" maxlength="60" spellcheck="false" required><small class="err" id="fbNameErr"></small></label>
-        <label class="fbl"><span>Mobile number <span class="font-medium text-muted-f">(10 digits, or give email)</span></span><input id="fbMobile" name="mobile" type="tel" inputmode="numeric" placeholder="98765 43210" autocomplete="tel" maxlength="14"><small class="err" id="fbMobileErr"></small></label>
-        <label class="fbl"><span>Email <span class="font-medium text-muted-f">(or mobile number)</span></span><input id="fbEmail" name="email" type="email" inputmode="email" placeholder="you@email.com" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254"><small class="err" id="fbEmailErr"></small></label>
+        <label class="fbl"><span>Mobile number * <span class="font-medium text-muted-f">(10 digits)</span></span><input id="fbMobile" name="mobile" type="tel" required inputmode="numeric" placeholder="98765 43210" autocomplete="tel" maxlength="14"><small class="err" id="fbMobileErr"></small></label>
+        <label class="fbl"><span>Email *</span><input id="fbEmail" name="email" type="email" required inputmode="email" placeholder="you@email.com" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254"><small class="err" id="fbEmailErr"></small></label>
 
         <label class="fbl">Which package did you travel with? *
           <select id="fbPackage" name="package" required>
@@ -79,7 +79,7 @@
 
         <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
           <button class="btn btn-accent h-[54px] sm:px-8" id="fbSend" type="submit">Submit feedback</button>
-          <p class="text-[13px] leading-normal text-muted-f">Your name, number and answers go only to Maverick Expeditions. <a href="/#privacy" class="text-white/80 underline">Privacy policy</a></p>
+          <p class="text-[13px] leading-normal text-muted-f">Your name, contact details and answers go only to Maverick Expeditions. <a href="/#privacy" class="text-white/80 underline">Privacy policy</a></p>
         </div>
         <div class="fbdone sm:col-span-2" id="fbDone" role="status" aria-live="polite"></div>
       </form>
@@ -94,6 +94,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/feedback.js?v=065ccbdab3"></script>
+<script type="module" src="/js/feedback.js?v=2f1789a139"></script>
 </body>
 </html>

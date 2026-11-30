@@ -74,9 +74,8 @@ module.exports = async function handler(req, res) {
 
   const bad = [];
   if (!NAME_OK.test(name) || HAS_MARKUP.test(name) || HAS_LINK.test(name)) bad.push('name');
-  if (email && (!EMAIL_OK.test(email) || HAS_MARKUP.test(email))) bad.push('email');
-  if (mobile && !/^\d{10}$/.test(mobile)) bad.push('mobile');
-  if (!email && !mobile) bad.push('contact');
+  if (!email || !EMAIL_OK.test(email) || HAS_MARKUP.test(email)) bad.push('email');
+  if (!/^\d{10}$/.test(mobile)) bad.push('mobile');
   if (!PACKAGES.includes(pkg)) bad.push('package');
   if (NEEDS_DETAIL.has(pkg) && (detail.length < 2 || HAS_MARKUP.test(detail) || HAS_LINK.test(detail))) bad.push('package_detail');
   if (!RATINGS.includes(rating)) bad.push('overall_rating');
