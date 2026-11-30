@@ -92,10 +92,9 @@ const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@(?=.{4,253}$)(?:[\p{L}\p{N}](?:[\p{L}\
     if (name.length < 2) { err('fbName', 'Please enter your name.'); bad.push('fbName'); }
     else if (HAS_MARKUP.test(name) || HAS_LINK.test(name) || !NAME_OK.test(name)) { err('fbName', 'Please use letters only.'); bad.push('fbName'); }
     else err('fbName');
-    if (!mobile) { err('fbMobile', 'Please enter your mobile number.'); bad.push('fbMobile'); }
-    else if (!/^\d{10}$/.test(mobile)) { err('fbMobile', 'The mobile number must be exactly 10 digits.'); bad.push('fbMobile'); } else err('fbMobile');
-    if (!email) { err('fbEmail', 'Please enter your email address.'); bad.push('fbEmail'); }
-    else if (!EMAIL_OK.test(email) || HAS_MARKUP.test(email)) { err('fbEmail', 'Please enter a valid email address, like name@company.com.'); bad.push('fbEmail'); } else err('fbEmail');
+    if (mobile && !/^\d{10}$/.test(mobile)) { err('fbMobile', 'The mobile number must be exactly 10 digits.'); bad.push('fbMobile'); } else err('fbMobile');
+    if (email && (!EMAIL_OK.test(email) || HAS_MARKUP.test(email))) { err('fbEmail', 'Please enter a valid email address, like name@company.com.'); bad.push('fbEmail'); } else err('fbEmail');
+    if (!email && !mobile) { err('fbMobile', 'Please enter your mobile number or email.'); err('fbEmail', 'Please enter your mobile number or email.'); bad.push('fbMobile'); }
     if (!PACKAGES.includes(pk)) { err('fbPackage', 'Please choose the package you travelled with.'); bad.push('fbPackage'); } else err('fbPackage');
     if (DETAIL_Q[pk]) {
       if (det.length < 2) { err('fbDetail', 'Please fill this in.'); bad.push('fbDetail'); }
