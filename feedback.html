@@ -45,6 +45,7 @@
       <form id="fbForm" class="fb grid flex-1 grid-cols-1 gap-5 sm:grid-cols-2" aria-label="Trip feedback" novalidate>
         <label class="fbl">Your name *<input id="fbName" name="name" type="text" placeholder="Full name" autocomplete="name" autocapitalize="words" maxlength="60" spellcheck="false" required><small class="err" id="fbNameErr"></small></label>
         <label class="fbl"><span>Mobile number <span class="font-medium text-muted-f">(optional, 10 digits)</span></span><input id="fbMobile" name="mobile" type="tel" inputmode="numeric" placeholder="98765 43210" autocomplete="tel" maxlength="14"><small class="err" id="fbMobileErr"></small></label>
+        <label class="fbl"><span>Email <span class="font-medium text-muted-f">(optional)</span></span><input id="fbEmail" name="email" type="email" inputmode="email" placeholder="you@email.com" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254"><small class="err" id="fbEmailErr"></small></label>
 
         <label class="fbl">Which package did you travel with? *
           <select id="fbPackage" name="package" required>
@@ -93,6 +94,6 @@
   </div>
 </footer>
 
-<script type="module" src="/js/feedback.js?v=53ed0d6c1a"></script>
+<script type="module" src="/js/feedback.js?v=e25b57be40"></script>
 </body>
 </html>

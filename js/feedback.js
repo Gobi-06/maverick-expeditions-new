@@ -24,6 +24,7 @@ function clean(str, keepNewlines) {
 const HAS_MARKUP = /[<>]|&#|&[a-z]+;|javascript:|data:|vbscript:|\bon\w+\s*=|\{\{|\$\{|<\/?script/i;
 const HAS_LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|in|io|xyz|ru|cn|top|info|biz|link|click|app|me)\b|bit\.ly|t\.me\/|wa\.me\/)/i;
 const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
+const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,185}\.[A-Za-z]{2,24}$/;
 
 /* =====================================================================
    TRIP FEEDBACK PAGE (/feedback) → /api/feedback → Maverick's Google Apps Script
@@ -81,6 +82,7 @@ const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
     if ($('fbWebsite').value || Date.now() - loaded < 3000) { show('ok', [h('b', { text: 'Thank you!' }), ' Your feedback has been received.']); form.reset(); return; }
 
     const name = clean($('fbName').value), mobileRaw = clean($('fbMobile').value), mobile = mobileRaw.replace(/\s/g, '');
+    const email = clean($('fbEmail').value).slice(0, 254);
     const pk = pkg.value, det = clean(detail.value), sug = clean($('fbSuggest').value, true);
     const rating = (form.querySelector('input[name="overall_rating"]:checked') || {}).value || '';
     const nps = (form.querySelector('input[name="nps"]:checked') || {}).value || '';
@@ -90,6 +92,7 @@ const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
     else if (HAS_MARKUP.test(name) || HAS_LINK.test(name) || !NAME_OK.test(name)) { err('fbName', 'Please use letters only.'); bad.push('fbName'); }
     else err('fbName');
     if (mobile && !/^\d{10}$/.test(mobile)) { err('fbMobile', 'If provided, the mobile number must be exactly 10 digits.'); bad.push('fbMobile'); } else err('fbMobile');
+    if (email && (!EMAIL_OK.test(email) || HAS_MARKUP.test(email))) { err('fbEmail', 'Please enter a valid email address, like name@gmail.com.'); bad.push('fbEmail'); } else err('fbEmail');
     if (!PACKAGES.includes(pk)) { err('fbPackage', 'Please choose the package you travelled with.'); bad.push('fbPackage'); } else err('fbPackage');
     if (DETAIL_Q[pk]) {
       if (det.length < 2) { err('fbDetail', 'Please fill this in.'); bad.push('fbDetail'); }
@@ -106,7 +109,7 @@ const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
     if (bad.length) { const first = $(bad[0]); if (first) (first.querySelector ? (first.querySelector('input') || first) : first).focus(); return; }
     const lim = limited(); if (lim) { show('ok', [lim]); return; }
 
-    const payload = { name, mobile, package: pk, package_detail: DETAIL_Q[pk] ? det : '', overall_rating: rating, nps, suggestions: sug, source: 'website-feedback-page', page: location.hostname || 'website' };
+    const payload = { name, email, mobile, package: pk, package_detail: DETAIL_Q[pk] ? det : '', overall_rating: rating, nps, suggestions: sug, source: 'website-feedback-page', page: location.hostname || 'website' };
     btn.disabled = true; btn.textContent = 'Submitting…';
     try {
       const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });

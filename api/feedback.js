@@ -16,6 +16,7 @@ const ALLOWED_HOSTS = /^(www\.)?maverickexpeditions\.in$|^maverick-expeditions(-
 const HAS_MARKUP = /[<>]|&#|&[a-z]+;|javascript:|data:|vbscript:|\bon\w+\s*=|\{\{|\$\{/i;
 const HAS_LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|in|io|xyz|ru|cn|top|info|biz|link|click|app|me)\b|bit\.ly|t\.me\/|wa\.me\/)/i;
 const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
+const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,185}\.[A-Za-z]{2,24}$/;
 
 function clean(v, max, keepNewlines) {
   let s = String(v == null ? '' : v).normalize('NFKC');
@@ -62,6 +63,7 @@ module.exports = async function handler(req, res) {
   if (b.website) return send(res, 200, { ok: true });
 
   const name = clean(b.name, 60);
+  const email = clean(b.email, 254);
   const mobile = clean(b.mobile, 20).replace(/\s/g, '');
   const pkg = clean(b.package, 40);
   const detail = clean(b.package_detail, 80);
@@ -71,6 +73,7 @@ module.exports = async function handler(req, res) {
 
   const bad = [];
   if (!NAME_OK.test(name) || HAS_MARKUP.test(name) || HAS_LINK.test(name)) bad.push('name');
+  if (email && (!EMAIL_OK.test(email) || HAS_MARKUP.test(email))) bad.push('email');
   if (mobile && !/^\d{10}$/.test(mobile)) bad.push('mobile');
   if (!PACKAGES.includes(pkg)) bad.push('package');
   if (NEEDS_DETAIL.has(pkg) && (detail.length < 2 || HAS_MARKUP.test(detail) || HAS_LINK.test(detail))) bad.push('package_detail');
@@ -86,7 +89,7 @@ module.exports = async function handler(req, res) {
     secret,
     submitted_at: istTimestamp(),
     name: sheetSafe(name),
-    email: '',
+    email: sheetSafe(email),
     mobile,
     package: pkg,
     package_detail: NEEDS_DETAIL.has(pkg) ? sheetSafe(detail) : '',
