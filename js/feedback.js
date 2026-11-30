@@ -94,6 +94,7 @@ const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@(?=.{4,253}$)(?:[\p{L}\p{N}](?:[\p{L}\
     else err('fbName');
     if (mobile && !/^\d{10}$/.test(mobile)) { err('fbMobile', 'If provided, the mobile number must be exactly 10 digits.'); bad.push('fbMobile'); } else err('fbMobile');
     if (email && (!EMAIL_OK.test(email) || HAS_MARKUP.test(email))) { err('fbEmail', 'Please enter a valid email address, like name@company.com.'); bad.push('fbEmail'); } else err('fbEmail');
+    if (!email && !mobile) { err('fbMobile', 'Please enter your mobile number or email.'); err('fbEmail', 'Please enter your mobile number or email.'); bad.push('fbMobile'); }
     if (!PACKAGES.includes(pk)) { err('fbPackage', 'Please choose the package you travelled with.'); bad.push('fbPackage'); } else err('fbPackage');
     if (DETAIL_Q[pk]) {
       if (det.length < 2) { err('fbDetail', 'Please fill this in.'); bad.push('fbDetail'); }
@@ -115,6 +116,11 @@ const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@(?=.{4,253}$)(?:[\p{L}\p{N}](?:[\p{L}\
     try {
       const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });
       let data = null; try { data = await res.json(); } catch (_) {}
+      if (res.ok && data && data.error === 'duplicate') {
+        const what = data.field === 'email' ? 'this email address' : 'this mobile number';
+        show('ok', [h('b', { text: 'Thank you!' }), ` We already have your feedback from ${what}. To add anything, message us on `, h('a', { href: 'https://wa.me/918110849375', target: '_blank', rel: 'noopener noreferrer', class: 'font-bold underline', text: 'WhatsApp' }), '.'], true);
+        return;
+      }
       if (!res.ok || !data || data.ok !== true) throw new Error((data && typeof data.error === 'string' ? data.error : '').slice(0, 140) || 'not-ok');
       remember();
       show('ok', [h('b', { text: `Thank you, ${name.split(' ')[0]}!` }), ' Your feedback has been received — it helps us plan the next itinerary.'], true);
