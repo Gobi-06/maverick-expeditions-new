@@ -224,8 +224,8 @@ const LIMITS = { name: 60, phone: 18, msg: 500, email: 254 };
 // Remove invisible/control characters (incl. bidi overrides used to disguise text), normalise Unicode.
 function clean(str, keepNewlines) {
   let s = String(str || '').normalize('NFKC');
-  s = s.replace(/[​-‏‪-‮⁦-⁩﻿]/g, '');
-  s = keepNewlines ? s.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '') : s.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  s = s.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '');
+  s = keepNewlines ? s.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '') : s.replace(/[\u0000-\u001F\u007F]/g, ' ');
   s = keepNewlines ? s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : s.replace(/\s+/g, ' ');
   return s.trim();
 }

@@ -21,8 +21,8 @@ const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@(?=.{4,253}$)(?:[\p{L}\p{N}](?:[\p{L}\
 
 function clean(v, max, keepNewlines) {
   let s = String(v == null ? '' : v).normalize('NFKC');
-  s = s.replace(/[​-‏‪-‮⁦-⁩﻿]/g, '');
-  s = keepNewlines ? s.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n')
+  s = s.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '');
+  s = keepNewlines ? s.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n')
                    : s.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ');
   return s.trim().slice(0, max);
 }

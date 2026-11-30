@@ -16,8 +16,8 @@ function h(tag, attrs, ...children) {
 
 function clean(str, keepNewlines) {
   let s = String(str || '').normalize('NFKC');
-  s = s.replace(/[​-‏‪-‮⁦-⁩﻿]/g, '');
-  s = keepNewlines ? s.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '') : s.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  s = s.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '');
+  s = keepNewlines ? s.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '') : s.replace(/[\u0000-\u001F\u007F]/g, ' ');
   s = keepNewlines ? s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : s.replace(/\s+/g, ' ');
   return s.trim();
 }
