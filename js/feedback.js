@@ -24,7 +24,8 @@ function clean(str, keepNewlines) {
 const HAS_MARKUP = /[<>]|&#|&[a-z]+;|javascript:|data:|vbscript:|\bon\w+\s*=|\{\{|\$\{|<\/?script/i;
 const HAS_LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|in|io|xyz|ru|cn|top|info|biz|link|click|app|me)\b|bit\.ly|t\.me\/|wa\.me\/)/i;
 const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
-const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,185}\.[A-Za-z]{2,24}$/;
+// Any provider or company domain, incl. .co.in / .ac.in, subdomains and Indian-script domains (.भारत)
+const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@(?=.{4,253}$)(?:[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?\.)+(?:\p{L}[\p{L}\p{M}]{1,23}|xn--[a-z0-9-]{1,59})$/iu;
 
 /* =====================================================================
    TRIP FEEDBACK PAGE (/feedback) → /api/feedback → Maverick's Google Apps Script
@@ -92,7 +93,7 @@ const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,185}\.[A-Za-z]{2,24}$/
     else if (HAS_MARKUP.test(name) || HAS_LINK.test(name) || !NAME_OK.test(name)) { err('fbName', 'Please use letters only.'); bad.push('fbName'); }
     else err('fbName');
     if (mobile && !/^\d{10}$/.test(mobile)) { err('fbMobile', 'If provided, the mobile number must be exactly 10 digits.'); bad.push('fbMobile'); } else err('fbMobile');
-    if (email && (!EMAIL_OK.test(email) || HAS_MARKUP.test(email))) { err('fbEmail', 'Please enter a valid email address, like name@gmail.com.'); bad.push('fbEmail'); } else err('fbEmail');
+    if (email && (!EMAIL_OK.test(email) || HAS_MARKUP.test(email))) { err('fbEmail', 'Please enter a valid email address, like name@company.com.'); bad.push('fbEmail'); } else err('fbEmail');
     if (!PACKAGES.includes(pk)) { err('fbPackage', 'Please choose the package you travelled with.'); bad.push('fbPackage'); } else err('fbPackage');
     if (DETAIL_Q[pk]) {
       if (det.length < 2) { err('fbDetail', 'Please fill this in.'); bad.push('fbDetail'); }
