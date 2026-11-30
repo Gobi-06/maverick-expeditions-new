@@ -26,11 +26,12 @@ const HAS_LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|in|io|xyz|ru|cn|
 const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
 
 /* =====================================================================
-   TRIP FEEDBACK PAGE (/feedback) → Maverick's Google Apps Script
+   TRIP FEEDBACK PAGE (/feedback) → /api/feedback → Maverick's Google Apps Script
    Same field names as the survey at expedition-feedback-survey.vercel.app/tourism
    ===================================================================== */
 (() => {
-  const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzC8zdvJTkuJAlVvW67hRRZbFfzptN1bJVXDCURJ07b5q0Abzg1Csv73jq3b3xG6qIb/exec';
+  // Same-origin relay (api/feedback.js) adds the secret server-side and forwards to Maverick's Google Apps Script.
+  const FEEDBACK_ENDPOINT = '/api/feedback';
   const SURVEY_URL = 'https://expedition-feedback-survey.vercel.app/tourism';
   const form = $('fbForm'); if (!form) return;
 
@@ -108,10 +109,9 @@ const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u;
     const payload = { name, mobile, package: pk, package_detail: DETAIL_Q[pk] ? det : '', overall_rating: rating, nps, suggestions: sug, source: 'website-feedback-page', page: location.hostname || 'website' };
     btn.disabled = true; btn.textContent = 'Submitting…';
     try {
-      // text/plain keeps this a "simple" request (no CORS preflight); Apps Script reads the JSON from the body.
-      const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit' });
+      const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });
       let data = null; try { data = await res.json(); } catch (_) {}
-      if (!res.ok || (data && data.ok === false)) throw new Error((data && typeof data.error === 'string' ? data.error : '').slice(0, 140) || 'not-ok');
+      if (!res.ok || !data || data.ok !== true) throw new Error((data && typeof data.error === 'string' ? data.error : '').slice(0, 140) || 'not-ok');
       remember();
       show('ok', [h('b', { text: `Thank you, ${name.split(' ')[0]}!` }), ' Your feedback has been received — it helps us plan the next itinerary.'], true);
       form.reset(); detailWrap.hidden = true;
