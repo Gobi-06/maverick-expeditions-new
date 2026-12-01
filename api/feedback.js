@@ -29,6 +29,11 @@ function clean(v, max, keepNewlines) {
 // Stop spreadsheet formula injection (=, +, -, @ at the start would run as a formula in Sheets)
 const sheetSafe = (s) => (/^[=+\-@\t\r]/.test(s) ? "'" + s : s);
 
+// One line per submission in Vercel's runtime logs: result only, never names, numbers or emails.
+function logResult(result, extra) {
+  console.log(JSON.stringify(Object.assign({ feedback: result, at: new Date().toISOString() }, extra || {})));
+}
+
 function send(res, status, obj) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -53,15 +58,15 @@ module.exports = async function handler(req, res) {
 
   // Only accept posts from Maverick's own pages
   const origin = req.headers.origin;
-  if (origin) { let host = ''; try { host = new URL(origin).host; } catch (_) {} if (!ALLOWED_HOSTS.test(host)) return send(res, 403, { ok: false, error: 'Forbidden' }); }
+  if (origin) { let host = ''; try { host = new URL(origin).host; } catch (_) {} if (!ALLOWED_HOSTS.test(host)) { logResult('forbidden-origin', { host }); return send(res, 403, { ok: false, error: 'Forbidden' }); } }
   if (Number(req.headers['content-length'] || 0) > 8192) return send(res, 413, { ok: false, error: 'Too large' });
 
   let b;
-  try { b = JSON.parse(await readBody(req)); } catch (_) { return send(res, 400, { ok: false, error: 'Bad request' }); }
+  try { b = JSON.parse(await readBody(req)); } catch (_) { logResult('bad-json'); return send(res, 400, { ok: false, error: 'Bad request' }); }
   if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { ok: false, error: 'Bad request' });
 
   // Bot trap: the hidden "website" field must be empty (pretend success so bots learn nothing)
-  if (b.website) return send(res, 200, { ok: true });
+  if (b.website) { logResult('bot-trap'); return send(res, 200, { ok: true }); }
 
   const name = clean(b.name, 60);
   const email = clean(b.email, 254);
@@ -82,7 +87,7 @@ module.exports = async function handler(req, res) {
   if (!RATINGS.includes(rating)) bad.push('overall_rating');
   if (!/^(10|[1-9])$/.test(nps)) bad.push('nps');
   if (HAS_MARKUP.test(suggestions) || HAS_LINK.test(suggestions)) bad.push('suggestions');
-  if (bad.length) return send(res, 400, { ok: false, error: 'Invalid fields', fields: bad });
+  if (bad.length) { logResult('invalid', { fields: bad }); return send(res, 400, { ok: false, error: 'Invalid fields', fields: bad }); }
 
   const secret = process.env.FEEDBACK_SECRET;
   if (!secret) { console.error('FEEDBACK_SECRET is not set'); return send(res, 500, { ok: false, error: 'Not configured' }); }
@@ -105,8 +110,8 @@ module.exports = async function handler(req, res) {
     const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', signal: ctrl.signal });
     clearTimeout(t);
     let data = null; try { data = await r.json(); } catch (_) {}
-    if (r.ok && data && data.ok === true) return send(res, 200, { ok: true });
-    if (data && data.error === 'duplicate') return send(res, 200, { ok: false, error: 'duplicate', field: data.field === 'email' ? 'email' : 'mobile' });
+    if (r.ok && data && data.ok === true) { logResult('saved', { package: pkg, hasMobile: !!mobile, hasEmail: !!email }); return send(res, 200, { ok: true }); }
+    if (data && data.error === 'duplicate') { logResult('duplicate', { field: data.field }); return send(res, 200, { ok: false, error: 'duplicate', field: data.field === 'email' ? 'email' : 'mobile' }); }
     console.error('Apps Script rejected feedback:', r.status, data && data.error);
     return send(res, 502, { ok: false, error: 'Could not save feedback' });
   } catch (err) {

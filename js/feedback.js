@@ -80,7 +80,11 @@ const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@(?=.{4,253}$)(?:[\p{L}\p{N}](?:[\p{L}\
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if ($('fbWebsite').value || Date.now() - loaded < 3000) { show('ok', [h('b', { text: 'Thank you!' }), ' Your feedback has been received.']); form.reset(); return; }
+    // Bots fill hidden fields instantly. Real people never see this box; if a phone's autofill
+    // filled it, ignore that. Anything else is still sent, and the server logs and drops it.
+    const hp = $('fbWebsite'); let hpVal = hp.value;
+    for (const sel of [':autofill', ':-webkit-autofill']) { try { if (hp.matches(sel)) hpVal = ''; } catch (_) {} }
+    if (Date.now() - loaded < 2000) { show('bad', ['Please check your answers, then press Submit again.']); return; }
 
     const name = clean($('fbName').value), mobileRaw = clean($('fbMobile').value), mobile = mobileRaw.replace(/\s/g, '');
     const email = clean($('fbEmail').value).slice(0, 254);
@@ -111,7 +115,7 @@ const EMAIL_OK = /^[A-Za-z0-9._%+-]{1,64}@(?=.{4,253}$)(?:[\p{L}\p{N}](?:[\p{L}\
     if (bad.length) { const first = $(bad[0]); if (first) (first.querySelector ? (first.querySelector('input') || first) : first).focus(); return; }
     const lim = limited(); if (lim) { show('ok', [lim]); return; }
 
-    const payload = { name, email, mobile, package: pk, package_detail: DETAIL_Q[pk] ? det : '', overall_rating: rating, nps, suggestions: sug, source: 'website-feedback-page', page: location.hostname || 'website' };
+    const payload = { name, email, mobile, package: pk, package_detail: DETAIL_Q[pk] ? det : '', overall_rating: rating, nps, suggestions: sug, source: 'website-feedback-page', page: location.hostname || 'website', website: hpVal };
     btn.disabled = true; btn.textContent = 'Submitting…';
     try {
       const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' });
